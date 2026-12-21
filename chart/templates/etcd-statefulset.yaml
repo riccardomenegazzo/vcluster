@@ -24,7 +24,7 @@ spec:
   podManagementPolicy: {{ $externalEtcd.scheduling.podManagementPolicy }}
   serviceName: {{ .Release.Name }}-etcd-headless
   {{- if eq $externalEtcd.persistence.volumeClaim.retentionPolicy "Delete" }}
-  {{- if ge (int .Capabilities.KubeVersion.Minor) 27 }}
+  {{- if ge (int (trimSuffix "+" .Capabilities.KubeVersion.Minor)) 27 }}
   persistentVolumeClaimRetentionPolicy:
     whenDeleted: {{ $externalEtcd.persistence.volumeClaim.retentionPolicy }}
   {{- end }}

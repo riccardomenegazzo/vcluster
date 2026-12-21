@@ -1349,3 +1349,24 @@ tests:
           value: 0
       - notExists:
           path: spec.template.spec.containers[0].securityContext.capabilities
+
+  - it: should honor the PVC deletion policy on clusters reporting a suffixed minor version
+    capabilities:
+      majorVersion: 1
+      minorVersion: "27+"
+    set:
+      controlPlane.statefulSet.persistence.volumeClaim.retentionPolicy: Delete
+    asserts:
+      - equal:
+          path: spec.persistentVolumeClaimRetentionPolicy.whenDeleted
+          value: Delete
+
+  - it: should omit PVC retention on Kubernetes 1.26 even with a suffixed minor version
+    capabilities:
+      majorVersion: 1
+      minorVersion: "26+"
+    set:
+      controlPlane.statefulSet.persistence.volumeClaim.retentionPolicy: Delete
+    asserts:
+      - notExists:
+          path: spec.persistentVolumeClaimRetentionPolicy

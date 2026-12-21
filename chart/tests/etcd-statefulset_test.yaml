@@ -142,3 +142,26 @@ tests:
           path: spec.template.spec.containers[0].command
           content: "--initial-cluster=my-release-etcd-0=https://my-release-etcd-0.my-release-etcd-headless.my-namespace:2380,my-release-etcd-1=https://my-release-etcd-1.my-release-etcd-headless.my-namespace:2380,my-release-etcd-2=https://my-release-etcd-2.my-release-etcd-headless.my-namespace:2380"
           count: 1
+
+  - it: should honor the etcd PVC deletion policy on clusters reporting a suffixed minor version
+    capabilities:
+      majorVersion: 1
+      minorVersion: "27+"
+    set:
+      controlPlane.backingStore.etcd.deploy.enabled: true
+      controlPlane.backingStore.etcd.deploy.statefulSet.persistence.volumeClaim.retentionPolicy: Delete
+    asserts:
+      - equal:
+          path: spec.persistentVolumeClaimRetentionPolicy.whenDeleted
+          value: Delete
+
+  - it: should omit etcd PVC retention on Kubernetes 1.26 even with a suffixed minor version
+    capabilities:
+      majorVersion: 1
+      minorVersion: "26+"
+    set:
+      controlPlane.backingStore.etcd.deploy.enabled: true
+      controlPlane.backingStore.etcd.deploy.statefulSet.persistence.volumeClaim.retentionPolicy: Delete
+    asserts:
+      - notExists:
+          path: spec.persistentVolumeClaimRetentionPolicy

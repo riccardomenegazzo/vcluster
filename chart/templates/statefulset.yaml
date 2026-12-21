@@ -26,7 +26,7 @@ spec:
       app: vcluster
       release: {{ .Release.Name | quote }}
   {{- if eq (include "vcluster.kind" .) "StatefulSet" }}
-  {{- if ge (int .Capabilities.KubeVersion.Minor) 27 }}
+  {{- if ge (int (trimSuffix "+" .Capabilities.KubeVersion.Minor)) 27 }}
   persistentVolumeClaimRetentionPolicy:
     whenDeleted: {{ .Values.controlPlane.statefulSet.persistence.volumeClaim.retentionPolicy }}
   {{- end }}
