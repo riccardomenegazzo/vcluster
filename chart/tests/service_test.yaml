@@ -106,3 +106,19 @@ tests:
       - lengthEqual:
           path: spec.ports
           count: 2
+
+  - it: should reserve the fixed HTTPS node port for HTTPS when Istio is enabled
+    set:
+      integrations.istio.enabled: true
+      controlPlane.service.spec.type: NodePort
+      controlPlane.service.httpsNodePort: 30443
+    asserts:
+      - equal:
+          path: spec.ports[?(@.name == "https")].nodePort
+          value: 30443
+      - contains:
+          path: spec.ports
+          content:
+            name: wake-http
+            port: 9090
+            protocol: TCP
